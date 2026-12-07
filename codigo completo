@@ -1,0 +1,96 @@
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE candidato (
+    id_candidato INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome VARCHAR(80),
+    cpf VARCHAR(11) UNIQUE,
+    email VARCHAR(80),
+    endereco VARCHAR(100),
+    bairro VARCHAR(40),
+    regiao VARCHAR(30),
+    cidade VARCHAR(50),
+    estado VARCHAR(2),
+    cep VARCHAR(8),
+    login VARCHAR(30),
+    senha VARCHAR(255)
+);
+
+CREATE TABLE concurso (
+    id_concurso INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome VARCHAR(80),
+    tipo VARCHAR(10),
+    data_inicio_inscricao DATE,
+    data_fim_inscricao DATE,
+    status VARCHAR(20)
+);
+
+CREATE TABLE local_prova (
+    id_local INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome VARCHAR(80),
+    endereco VARCHAR(100),
+    bairro VARCHAR(40),
+    regiao VARCHAR(30),
+    cidade VARCHAR(50),
+    estado VARCHAR(2),
+    cep VARCHAR(8)
+);
+
+CREATE TABLE funcionario (
+    id_funcionario INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome VARCHAR(80),
+    cpf VARCHAR(11),
+    cep VARCHAR(8)
+);
+
+CREATE TABLE notificacao (
+    id_notificacao INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_candidato INT NOT NULL,
+    mensagem TEXT,
+    data_envio DATETIME,
+    email_enviado BOOLEAN,
+    FOREIGN KEY (id_candidato) REFERENCES candidato(id_candidato)
+);
+
+CREATE TABLE cargo (
+    id_cargo INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_concurso INT NOT NULL,
+    nome VARCHAR(50),
+    quantidade_vagas INT,
+    valor_inscricao DECIMAL(8,2),
+    FOREIGN KEY (id_concurso) REFERENCES concurso(id_concurso)
+);
+
+CREATE TABLE sala (
+    id_sala INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_local INT NOT NULL,
+    numero INT,
+    FOREIGN KEY (id_local) REFERENCES local_prova(id_local)
+);
+
+CREATE TABLE publicacao (
+    id_publicacao INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_concurso INT NOT NULL,
+    titulo VARCHAR(80),
+    tipo VARCHAR(20),
+    data_publicacao DATETIME,
+    FOREIGN KEY (id_concurso) REFERENCES concurso(id_concurso)
+);
+
+CREATE TABLE inscricao (
+    id_inscricao INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_candidato INT NOT NULL,
+    id_cargo INT NOT NULL,
+    data_inscricao DATE,
+    status VARCHAR(20),
+    FOREIGN KEY (id_candidato) REFERENCES candidato(id_candidato),
+    FOREIGN KEY (id_cargo) REFERENCES cargo(id_cargo),
+    UNIQUE (id_candidato, id_cargo)
+);
+
+CREATE TABLE aplicacao_prova (
+    id_aplicacao INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_sala INT NOT NULL,
+    id_cargo INT NOT NULL,
+    id_funcionario INT NOT NULL,
+    data_aplicacao DATE,
+    horario TIME,
